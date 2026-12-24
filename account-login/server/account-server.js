@@ -98,6 +98,18 @@ const ADMIN_USERNAMES = new Set(
         .filter(Boolean)
 )
 
+// 账号视图：标记由服务端在登录 / 恢复会话时算好，前端不需要在构建时注入任何东西
+function getAccountView(account)
+{
+    const keyword = String(process.env.MISSILE_IMMUNE || process.env.VITE_MISSILE_IMMUNE || '').trim().toLowerCase()
+    const names = [ account.username, account.nickname ]
+
+    return {
+        ...account,
+        immune: keyword !== '' && names.some((name) => typeof name === 'string' && name.toLowerCase().includes(keyword))
+    }
+}
+
 // 积分转账 / 加分上限，挡一下明显离谱的数字（也避免余额溢出）
 const MAX_POINTS = 1000000
 const LEDGER_LIMIT = 100
@@ -732,7 +744,7 @@ function getAccountByToken(token)
     // 管理员余额低于保底线就自动补分（普通玩家什么都不做）
     grantAdminPointFloor(row.username, role)
 
-    return { username: row.username, nickname: row.nickname, role }
+    return getAccountView({ username: row.username, nickname: row.nickname, role })
 }
 
 function getAccountFromRequest(request)
@@ -831,7 +843,7 @@ async function apiRegister(request, response)
     sendJson(response, 200, {
         ok: true,
         token,
-        user: { username: key, nickname: username, role },
+        user: getAccountView({ username: key, nickname: username, role }),
         progress: null
     })
 }
@@ -895,7 +907,7 @@ async function apiLogin(request, response)
     sendJson(response, 200, {
         ok: true,
         token,
-        user: { username: key, nickname: user.display, role },
+        user: getAccountView({ username: key, nickname: user.display, role }),
         progress: readProgress(key)
     })
 }
