@@ -30,6 +30,7 @@ import { Benches } from './Benches.js'
 import { Scenery } from './Scenery.js'
 import { Spiderman } from './Spiderman.js'
 import { Dog } from './Dog.js'
+import { AmiyaHarbor } from './AmiyaHarbor.js'
 import { PandoraFence } from './PandoraFence.js'
 import { Territory } from './Territory.js'
 import { Boats } from './Boats.js'
@@ -133,6 +134,8 @@ export class World
             [ 'areasModel', `areas/areas${suffix}.glb${cb}`, 'gltf' ],
             [ 'spidermanModel', `spiderman/spiderman${suffix}.glb${cb}`, 'gltf' ],
             [ 'dogModel', `dog/dog${suffix}.glb${cb}`, 'gltf' ],
+            [ 'amiyaWalkModel', `amiya/walk.glb${cb}`, 'gltf' ],
+            [ 'amiyaStandModel', `amiya/stand.glb${cb}`, 'gltf' ],
         ]).then((resources) =>
         {
             this.game.resources = { ...resources, ...this.game.resources }
@@ -150,6 +153,9 @@ export class World
 
             if(resources.dogModel && !this.dog)
                 this.dog = new Dog()
+
+            if(resources.amiyaWalkModel && resources.amiyaStandModel && !this.amiyaHarbor)
+                this.amiyaHarbor = new AmiyaHarbor()
 
             if(this.visualVehicle && this.visualVehicle.__progressiveStub)
                 this.visualVehicle = new VisualVehicle(resources.vehicle.scene)
