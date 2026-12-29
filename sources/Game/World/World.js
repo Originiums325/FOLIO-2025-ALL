@@ -31,6 +31,7 @@ import { Scenery } from './Scenery.js'
 import { Spiderman } from './Spiderman.js'
 import { Dog } from './Dog.js'
 import { AmiyaNpc } from './AmiyaNpc.js'
+import { MonsterNpc } from './MonsterNpc.js'
 import { PandoraFence } from './PandoraFence.js'
 import { Territory } from './Territory.js'
 import { TerritoryGround } from './TerritoryGround.js'
@@ -104,6 +105,7 @@ export class World
             // 蜘蛛侠 / 狗 / 玩家角色模型改为进入后渐进加载，先留空
             this.spiderman = null
             this.dog = null
+            this.monsterNpc = null
             this.pandoraFence = new PandoraFence()
             this.territory = new Territory()
             this.territoryGround = new TerritoryGround()
@@ -147,6 +149,7 @@ export class World
             [ 'dogModel', `dog/dog${suffix}.glb${cb}`, 'gltf' ],
             [ 'amiyaWalkModel', `amiya/walk.glb${cb}`, 'gltf' ],
             [ 'amiyaStandModel', `amiya/stand.glb${cb}`, 'gltf' ],
+            [ 'monsterModel', `monster.glb/spirit-flight.glb${cb}`, 'gltf' ],
         ]).then((resources) =>
         {
             this.game.resources = { ...resources, ...this.game.resources }
@@ -167,6 +170,9 @@ export class World
 
             if(resources.amiyaWalkModel && resources.amiyaStandModel && !this.amiyaNpc)
                 this.amiyaNpc = new AmiyaNpc()
+
+            if(resources.monsterModel && !this.monsterNpc)
+                this.monsterNpc = new MonsterNpc()
 
             if(this.visualVehicle && this.visualVehicle.__progressiveStub)
                 this.visualVehicle = new VisualVehicle(resources.vehicle.scene)
