@@ -32,6 +32,10 @@ import { Spiderman } from './Spiderman.js'
 import { Dog } from './Dog.js'
 import { PandoraFence } from './PandoraFence.js'
 import { Territory } from './Territory.js'
+import { TerritoryGround } from './TerritoryGround.js'
+import { TerritoryModels } from './TerritoryModels.js'
+import { TerritoryAlert } from './TerritoryAlert.js'
+import { getClearRects } from './territoryClear.js'
 import { Boats } from './Boats.js'
 import { COMMAND_BASE_CONFIG } from './commandBaseConfig.js'
 import { Agent } from './Agent.js'
@@ -51,7 +55,7 @@ export class World
         // this.setTestShadow()
     }
 
-    step(step)
+    async step(step)
     {
         if(step === 0)
         {
@@ -77,11 +81,13 @@ export class World
             this.fireballs = new Fireballs()
             this.snow = new Snow()
             this.visualTornado = new VisualTornado()
-            this.bushes = new Bushes()
-            this.birchTrees = new Trees('Birch Tree', this.game.resources.birchTreesVisualModel.scene, this.filterSceneryOutside(this.game.resources.birchTreesReferencesModel.scene.children), '#ff4f2b', '#ff903f')
-            this.oakTrees = new Trees('Oak Tree', this.game.resources.oakTreesVisualModel.scene, this.filterSceneryOutside(this.game.resources.oakTreesReferencesModel.scene.children), '#b4b536', '#d8cf3b')
-            this.cherryTrees = new Trees('Cherry Tree', this.game.resources.cherryTreesVisualModel.scene, this.filterSceneryOutside(this.game.resources.cherryTreesReferencesModel.scene.children), '#ff6d6d', '#ff9990')
-            this.flowers = new Flowers()
+            // 「划地盘」clear:true 的领地内不种植被（草由 Grass 着色器掩码处理）
+            const clearRects = await getClearRects()
+            this.bushes = new Bushes(clearRects)
+            this.birchTrees = new Trees('Birch Tree', this.game.resources.birchTreesVisualModel.scene, this.filterSceneryOutside(this.game.resources.birchTreesReferencesModel.scene.children), '#ff4f2b', '#ff903f', clearRects)
+            this.oakTrees = new Trees('Oak Tree', this.game.resources.oakTreesVisualModel.scene, this.filterSceneryOutside(this.game.resources.oakTreesReferencesModel.scene.children), '#b4b536', '#d8cf3b', clearRects)
+            this.cherryTrees = new Trees('Cherry Tree', this.game.resources.cherryTreesVisualModel.scene, this.filterSceneryOutside(this.game.resources.cherryTreesReferencesModel.scene.children), '#ff6d6d', '#ff9990', clearRects)
+            this.flowers = new Flowers(clearRects)
             this.bricks = new Bricks()
             this.fences = new Fences()
             this.benches = new Benches()
@@ -98,6 +104,9 @@ export class World
             this.dog = null
             this.pandoraFence = new PandoraFence()
             this.territory = new Territory()
+            this.territoryGround = new TerritoryGround()
+            this.territoryModels = new TerritoryModels()
+            this.territoryAlert = new TerritoryAlert()
             this.agent = new Agent()
 
             // 可驾驶的船：必须在 floor（要读地形顶点算水深）以及 player / interactivePoints / map 都建好之后
