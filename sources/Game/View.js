@@ -838,13 +838,17 @@ export class View
         }
         
         // Focus point
-        if(this.focusPoint.isTracking)
+        const spirit = this.game.world?.monsterNpc
+        const trackingSpirit = spirit?.mode === 'manual'
+        const trackedPosition = trackingSpirit ? spirit.root.position : this.focusPoint.trackedPosition
+        if(this.focusPoint.isTracking || trackingSpirit)
         {
-            this.focusPoint.position.x = this.focusPoint.trackedPosition.x
-            this.focusPoint.position.z = this.focusPoint.trackedPosition.z
+            this.focusPoint.position.x = trackedPosition.x
+            this.focusPoint.position.z = trackedPosition.z
         }
+        this.focusPoint.position.y = trackingSpirit ? trackedPosition.y + spirit.bob.position.y + 0.8 : 0
 
-        if(this.focusPoint.magnet.active)
+        if(this.focusPoint.magnet.active && !trackingSpirit)
         {
             const magnetDelta = { x: this.focusPoint.trackedPosition.x - this.focusPoint.position.x, z: this.focusPoint.trackedPosition.z - this.focusPoint.position.z }
             const distanceToMagnet = Math.hypot(magnetDelta.x, magnetDelta.z)
